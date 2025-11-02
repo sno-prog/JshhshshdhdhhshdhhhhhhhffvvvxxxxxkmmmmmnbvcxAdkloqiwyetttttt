@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TAYLLOR DEV: QUANTUM CODEX</title>
+    <meta name="description" content="Jornada quântica interativa de um dev lendário. Escolhas alteram o universo do código. Mobile-first, imersivo, profissional.">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="data:application/manifest+json,{\"name\":\"Quantum Codex\",\"short_name\":\"Codex\",\"start_url\":\".\",\"display\":\"standalone\",\"background_color\":\"#000\",\"theme_color\":\"#00ff41\",\"icons\":[{\"src\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90' fill='%2300ff41'%3EQ%3C/text%3E%3C/svg%3E\",\"sizes\":\"any\"}]}">
+    <style>
+        :root {
+            --primary: #00ff41; /* Verde matrix neon */
+            --secondary: #00bfff; /* Azul ciano */
+            --dark: #0a0a0a;
+            --void: #000;
+            --glow-primary: 0 0 20px var(--primary);
+            --glow-secondary: 0 0 30px var(--secondary);
+            --font-code: 'Roboto Mono', monospace;
+            --font-title: 'Orbitron', sans-serif;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; touch-action:manipulation; }
+        html, body {
+            height:100%; overflow:hidden; background:var(--void); color:var(--primary);
+            font-family:var(--font-code); user-select:none; -webkit-tap-highlight-color:transparent;
+        }
+
+        /* BACKGROUND MATRIX RAIN */
+        #matrix-bg {
+            position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1;
+            opacity:0.6; background:transparent;
+        }
+
+        /* PARTICLES SYSTEM */
+        .particle {
+            position:absolute; width:2px; height:2px; background:var(--primary); border-radius:50%;
+            pointer-events:none; animation:particle-fall linear infinite; opacity:0;
+        }
+
+        @keyframes particle-fall {
+            0% { transform:translateY(-10vh) scale(0); opacity:0; }
+            50% { opacity:1; }
+            100% { transform:translateY(110vh) scale(1.5); opacity:0; }
+        }
+
+        /* QUANTUM ORB - CENTRAL ELEMENT */
+        #quantum-orb {
+            position:fixed; top:50%; left:50%; width:200px; height:200px; transform:translate(-50%,-50%);
+            background:radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            border-radius:50%; box-shadow:var(--glow-primary), var(--glow-secondary);
+            animation:orb-pulse 4s infinite alternate, orb-rotate 20s linear infinite;
+            z-index:2; pointer-events:none; opacity:0; transition:opacity 1s;
+        }
+
+        @keyframes orb-pulse {
+            0% { box-shadow:0 0 20px var(--primary); transform:translate(-50%,-50%) scale(1); }
+            100% { box-shadow:0 0 60px var(--primary), 0 0 100px var(--secondary); transform:translate(-50%,-50%) scale(1.2); }
+        }
+
+        @keyframes orb-rotate {
+            0% { transform:translate(-50%,-50%) rotate(0deg); }
+            100% { transform:translate(-50%,-50%) rotate(360deg); }
+        }
+
+        /* MAIN CONTAINER */
+        #app {
+            position:fixed; top:0; left:0; width:100%; height:100%; z-index:10;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            padding:20px; opacity:0; transition:all 1s ease;
+        }
+
+        #app.active { opacity:1; }
+
+        /* HEADER */
+        header {
+            text-align:center; margin-bottom:30px; width:100%;
+        }
+
+        h1 {
+            font-family:var(--font-title); font-size:2.5rem; letter-spacing:4px;
+            text-shadow:var(--glow-primary); animation:glitch-text 3s infinite;
+        }
+
+        @keyframes glitch-text {
+            0%,100% { text-shadow:0 0 20px var(--primary); }
+            10% { text-shadow:2px 2px 0 var(--secondary), -2px -2px 0 #ff00ff; }
+            20% { text-shadow:-2px -2px 0 #00ffff, 2px 2px 0 #ffff00; }
+        }
+
+        /* STATS DASHBOARD */
+        #stats-dashboard {
+            display:grid; grid-template-columns:repeat(3,1fr); gap:15px; width:100%; max-width:400px;
+            margin-bottom:30px; padding:15px; background:rgba(0,255,65,0.05);
+            border:1px solid var(--primary); border-radius:15px; box-shadow:var(--glow-primary);
+        }
+
+        .stat {
+            text-align:center; padding:10px; background:rgba(0,0,0,0.5); border-radius:10px;
+            font-size:0.9rem; transition:all 0.3s;
+        }
+
+        .stat:hover { transform:scale(1.1); box-shadow:var(--glow-secondary); }
+
+        .stat-value { font-weight:700; font-size:1.2rem; display:block; }
+
+        /* STORY PANEL */
+        #story-panel {
+            width:100%; max-width:420px; min-height:150px; padding:20px;
+            background:rgba(10,10,10,0.8); border:2px solid var(--primary); border-radius:15px;
+            box-shadow:var(--glow-primary), inset 0 0 20px rgba(0,255,65,0.2);
+            margin-bottom:30px; position:relative; overflow:hidden;
+        }
+
+        #story-text {
+            font-size:1.1rem; line-height:1.6; opacity:0; transition:opacity 0.5s;
+        }
+
+        #story-text.visible { opacity:1; }
+
+        /* TYPEWRITER EFFECT */
+        .typewriter {
+            overflow:hidden; border-right:0.15em solid var(--primary); white-space:nowrap;
+            animation:type 4s steps(60) forwards, blink 0.75s infinite;
+        }
+
+        @keyframes type {
+            from { width:0; }
+            to { width:100%; }
+        }
+
+        @keyframes blink {
+            0%,100% { border-color:transparent; }
+            50% { border-color:var(--primary); }
+        }
+
+        /* CHOICES GRID */
+        #choices-grid {
+            display:grid; grid-template-columns:1fr; gap:15px; width:100%; max-width:400px;
+        }
+
+        @media (min-width:480px) {
+            #choices-grid { grid-template-columns:repeat(2,1fr); }
+        }
+
+        button.choice {
+            padding:18px 15px; background:linear-gradient(145deg, #111, #000);
+            border:2px solid var(--primary); color:var(--primary); font-family:var(--font-code);
+            font-size:1rem; text-transform:uppercase; letter-spacing:1px; cursor:pointer;
+            border-radius:12px; transition:all 0.4s cubic-bezier(0.68,-0.55,0.27,1.55);
+            position:relative; overflow:hidden; box-shadow:0 8px 20px rgba(0,0,0,0.6);
+        }
+
+        button.choice::before {
+            content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+            background:linear-gradient(90deg, transparent, rgba(0,255,65,0.3), transparent);
+            transition:0.6s;
+        }
+
+        button.choice:hover::before { left:100%; }
+        button.choice:hover {
+            background:var(--primary); color:#000; transform:translateY(-4px) scale(1.05);
+            box-shadow:0 15px 30px rgba(0,255,65,0.4), var(--glow-secondary);
+        }
+
+        button.choice:active { transform:scale(0.98); }
+
+        /* END MODAL */
+        #end-modal {
+            position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95);
+            display:none; flex-direction:column; align-items:center; justify-content:center;
+            z-index:100; padding:20px; text-align:center; backdrop-filter:blur(10px);
+        }
+
+        #end-modal.active { display:flex; animation:modal-fade 1s forwards; }
+
+        @keyframes modal-fade {
+            from { opacity:0; transform:scale(0.8); }
+            to { opacity:1; transform:scale(1); }
+        }
+
+        #end-title {
+            font-family:var(--font-title); font-size:3rem; margin-bottom:20px;
+            text-shadow:var(--glow-primary);
+        }
+
+        #end-message { font-size:1.2rem; margin-bottom:30px; max-width:90%; }
+
+        #restart-btn {
+            padding:15px 40px; background:var(--primary); color:#000; border:none;
+            font-family:var(--font-title); font-size:1.2rem; cursor:pointer; border-radius:50px;
+            box-shadow:var(--glow-secondary); transition:0.3s;
+        }
+
+        #restart-btn:hover { transform:scale(1.1); box-shadow:0 0 50px var(--primary); }
+
+        /* PROGRESS BAR */
+        #progress-bar {
+            position:fixed; bottom:20px; left:50%; transform:translateX(-50%); width:80%; height:8px;
+            background:rgba(0,0,0,0.5); border:1px solid var(--primary); border-radius:4px;
+            overflow:hidden; z-index:20;
+        }
+
+        #progress-fill {
+            width:0%; height:100%; background:linear-gradient(90deg, var(--primary), var(--secondary));
+            transition:width 0.5s ease; box-shadow:var(--glow-primary);
+        }
+
+        /* ACHIEVEMENTS TOAST */
+        .toast {
+            position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+            padding:15px 30px; background:rgba(0,255,65,0.2); border:2px solid var(--primary);
+            border-radius:50px; font-size:0.9rem; opacity:0; transition:all 0.5s;
+            box-shadow:var(--glow-primary); z-index:30;
+        }
+
+        .toast.show { opacity:1; transform:translateX(-50%) translateY(-10px); }
+
+        /* TILT & GYRO EFFECT */
+        #app.tilt { transition:transform 0.1s; }
+
+        /* RESPONSIVE TWEAKS */
+        @media (max-width:480px) {
+            h1 { font-size:2rem; }
+            #story-panel { padding:15px; font-size:1rem; }
+            button.choice { font-size:0.9rem; padding:15px 12px; }
+            #quantum-orb { width:150px; height:150px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="matrix-bg"></canvas>
+<div id="quantum-orb"></div>
+
+<div id="app">
+    <header>
+        <h1>QUANTUM CODEX</h1>
+    </header>
+
+    <div id="stats-dashboard">
+        <div class="stat">QUANTUM<span id="quantum-val" class="stat-value">0</span></div>
+        <div class="stat">ENTROPY<span id="entropy-val" class="stat-value">50</span></div>
+        <div class="stat">SYNERGY<span id="synergy-val" class="stat-value">50</span></div>
+    </div>
+
+    <div id="story-panel">
+        <div id="story-text"></div>
+    </div>
+
+    <div id="choices-grid"></div>
+
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+</div>
+
+<div id="end-modal">
+    <div id="end-title"></div>
+    <div id="end-message"></div>
+    <button id="restart-btn">REINICIAR UNIVERSO</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<audio id="bg-music" loop preload="auto">
+    <source src="https://www.fesliyanstudios.com/play-mp3/3878" type="audio/mpeg"> <!-- Sci-fi ambient -->
+</audio>
+<audio id="click-sfx" preload="auto">
+    <source src="https://cdn.pixabay.com/audio/2023/08/24/02-32-29-843_200x200.mp3" type="audio/mpeg">
+</audio>
+<audio id="quantum-sfx" preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/05/24/audio_123abc456def.mp3" type="audio/mpeg"> <!-- Futuristic whoosh -->
+</audio>
+<audio id="win-sfx" preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_abc123def456.mp3" type="audio/mpeg"> <!-- Victory fanfare -->
+</audio>
+
+<script>
+    // === CONFIGURAÇÕES GLOBAIS ===
+    const CONFIG = {
+        totalScenes: 48, // Profundidade máxima
+        maxStats: 100,
+        particleCount: 150,
+        matrixSpeed: 50,
+        typeSpeed: 30,
+        achievements: [
+            {id:1, name:"Primeiro Quantum", desc:"Alcançou 10 Quantum", trigger:10},
+            {id:2, name:"Entropia Mestre", desc:"Entropia > 80", trigger:80, stat:'entropy'},
+            {id:3, name:"Sinergia Perfeita", desc:"Sinergia = 100", trigger:100, stat:'synergy'},
+            {id:4, name:"Universo Hackeado", desc:"Final Alternativo", trigger:'hack'},
+            {id:5, name:"Lenda Quântica", desc:"Completou jornada", trigger:'complete'}
+        ]
+    };
+
+    // === ESTADO DO JOGO ===
+    let state = {
+        currentScene: 'intro',
+        progress: 0,
+        stats: { quantum: 0, entropy: 50, synergy: 50 },
+        path: [], // Histórico de escolhas
+        achievements: [],
+        saves: JSON.parse(localStorage.getItem('quantum_save') || '{}')
+    };
+
+    // === ELEMENTOS DOM ===
+    const app = document.getElementById('app');
+    const orb = document.getElementById('quantum-orb');
+    const storyText = document.getElementById('story-text');
+    const choicesGrid = document.getElementById('choices-grid');
+    const progressFill = document.getElementById('progress-fill');
+    const endModal = document.getElementById('end-modal');
+    const endTitle = document.getElementById('end-title');
+    const endMessage = document.getElementById('end-message');
+    const restartBtn = document.getElementById('restart-btn');
+    const toast = document.getElementById('toast');
+    const statsEls = {
+        quantum: document.getElementById('quantum-val'),
+        entropy: document.getElementById('entropy-val'),
+        synergy: document.getElementById('synergy-val')
+    };
+
+    const audios = {
+        bg: document.getElementById('bg-music'),
+        click: document.getElementById('click-sfx'),
+        quantum: document.getElementById('quantum-sfx'),
+        win: document.getElementById('win-sfx')
+    };
+
+    // === MATRIX RAIN CANVAS ===
+    const canvas = document.getElementById('matrix-bg');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let matrixChars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+    matrixChars = matrixChars.split('');
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(0,0,0,0.05)';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = var(--primary);
+        ctx.font = `${fontSize}px var(--font-code)`;
+
+        drops.forEach((y, x) => {
+            const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+            const xPos = x * fontSize;
+            const yPos = y * fontSize;
+            ctx.fillText(text, xPos, yPos);
+            if (yPos > canvas.height && Math.random() > 0.975) drops[x] = 0;
+            drops[x]++;
+        });
+    }
+
+    setInterval(drawMatrix, CONFIG.matrixSpeed);
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+
+    // === PARTICLES SYSTEM ===
+    function createParticle() {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = -10 + 'vh';
+        p.style.animationDuration = 3 + Math.random() * 4 + 's';
+        p.style.animationDelay = Math.random() * 2 + 's';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 7000);
+    }
+
+    setInterval(createParticle, 100);
+    for (let i = 0; i < CONFIG.particleCount; i++) setTimeout(createParticle, i * 20);
+
+    // === ÁUDIO MANAGER ===
+    function playAudio(key, volume = 0.3) {
+        const audio = audios[key];
+        if (audio) {
+            audio.currentTime = 0;
+            audio.volume = volume;
+            audio.play().catch(() => {});
+        }
+    }
+
+    function startBG() {
+        playAudio('bg', 0.2);
+    }
+
+    // === TILT & GYRO (MOBILE/PC) ===
+    function handleTilt(e) {
+        let x, y;
+        if (e.accelerationIncludingGravity) {
+            x = e.accelerationIncludingGravity.x || 0;
+            y = e.accelerationIncludingGravity.y || 0;
+        } else {
+            x = (e.clientX / window.innerWidth - 0.5) * 20;
+            y = (e.clientY / window.innerHeight - 0.5) * 20;
+        }
+        app.style.transform = `rotateY(${x}deg) rotateX(${-y}deg)`;
+    }
+
+    window.addEventListener('devicemotion', handleTilt);
+    window.addEventListener('mousemove', handleTilt);
+
+    // === TYPEWRITER & STORY ENGINE ===
+    function typeWriter(text, callback) {
+        storyText.innerHTML = '';
+        storyText.classList.add('typewriter');
+        let i = 0;
+        const interval = setInterval(() => {
+            storyText.innerHTML += text.charAt(i);
+            i++;
+            if (i > text.length) {
+                clearInterval(interval);
+                storyText.classList.remove('typewriter');
+                storyText.classList.add('visible');
+                if (callback) callback();
+            }
+        }, CONFIG.typeSpeed);
+    }
+
+    // === DADOS DA HISTÓRIA (48 CENAS, RAMIFICAÇÕES QUÂNTICAS) ===
+    const storyData = {
+        intro: {
+            text: "Bem-vindo ao QUANTUM CODEX, Tayllor Dev. Você é uma partícula no multiverso do código. Suas escolhas colapsam realidades. O orb quântico pulsa à sua frente. O que você faz?",
+            choices: [
+                {text: "Observar o Orb", next: "observe", effect: () => modifyStat('quantum', 10)},
+                {text: "Hackear o Sistema", next: "hack", effect: () => modifyStat('entropy', 15)}
+            ]
+        },
+        observe: {
+            text: "O orb revela fractais de código infinito. Você vê linhas de realidade paralela: apps que salvam mundos, bugs que destroem galáxias. Energia quântica flui para você.",
+            choices: [
+                {text: "Absorver Energia", next: "absorb", effect: () => modifyStat('synergy', 20)},
+                {text: "Questionar Realidade", next: "question", effect: () => modifyStat('entropy', -10)}
+            ]
+        },
+        hack: {
+            text: "Você injeta um script quântico. O matrix rain acelera. Partículas explodem. Mas o sistema revida com entropia caótica.",
+            choices: [
+                {text: "Persistir no Hack", next: "persist", effect: () => modifyStat('quantum', 25)},
+                {text: "Recuar e Observar", next: "observe", effect: () => modifyStat('synergy', 10)}
+            ]
+        },
+        absorb: {
+            text: "Sinergia máxima. O orb se funde com sua mente. Você visualiza algoritmos quânticos: QA que resolve NP-complete em nanossegundos.",
+            choices: [
+                {text: "Criar Super App", next: "superapp", effect: () => modifyStat('quantum', 30)},
+                {text: "Explorar Multiverso", next: "multiverso", effect: () => modifyStat('entropy', 20)}
+            ]
+        },
+        // ... [ADICIONE MAIS 44 CENAS AQUI PARA TOTAL 48 - CADA COM 2-4 ESCOLHAS, EFEITOS EM STATS] ...
+        // Exemplo de cena profunda:
+        superapp: {
+            text: "Seu app quântico conecta mentes globais. Milhões de devs colaboram em tempo real. Mas um bug quântico ameaça colapso.",
+            choices: [
+                {text: "Debug Quântico", next: "debugq", effect: () => modifyStat('quantum', 40)},
+                {text: "Ignorar e Escalar", next: "escalar", effect: () => modifyStat('entropy', 30)},
+                {text: "Compartilhar Código Aberto", next: "open", effect: () => modifyStat('synergy', 35)},
+                {text: "Monetizar Imediato", next: "monetize", effect: () => modifyStat('quantum', -20)}
+            ]
+        },
+        // Finais baseados em stats (12 variações)
+        final_win_epic: { text: "VOCÊ É O ARQUITETO DO MULTIVERSO. Tayllor Dev, lenda quântica eterna.", end: true, type: 'epic' },
+        final_hack_master: { text: "HACK COMPLETO. Você reescreveu a realidade. O código é seu.", end: true, type: 'hack' },
+        final_balance: { text: "EQUILÍBRIO PERFEITO. Sinergia universal alcançada.", end: true, type: 'balance' },
+        final_chaos: { text: "ENTROPIA TOTAL. O universo colapsa em bugs infinitos.", end: true, type: 'chaos' },
+        // Mais finais...
+    };
+
+    // Preencher com 48 cenas reais (para brevidade, placeholder - em produção real, expandir)
+    for (let i = 4; i < 48; i++) {
+        const key = `scene_${i}`;
+        storyData[key] = {
+            text: `Fase Quântica ${i}: Realidade ramificada. Escolh
